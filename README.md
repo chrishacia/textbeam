@@ -15,7 +15,7 @@
 
 ## Folder Structure
 
-```
+```text
 textbeam/
 ├── manifest.json          # Chrome extension manifest
 ├── popup.html             # Popup UI markup
@@ -23,11 +23,10 @@ textbeam/
 ├── popup.js               # Popup logic
 ├── content.js             # Content script for highlighting
 ├── styles.css             # Highlight span styles
-└── icons/                 # (Optional) icon files
-    ├── icon16.png
-    ├── icon32.png
-    ├── icon48.png
-    └── icon128.png
+├── icon16.png
+├── icon32.png
+├── icon48.png
+└── icon128.png
 ```
 
 ## Installation (Unpacked)
