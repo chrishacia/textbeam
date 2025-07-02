@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TextBeam</title>
+  <link rel="stylesheet" href="popup.css"/>
+</head>
+<body>
+  <h5 class="h5 text-primary mb-3">TextBeam</h5>
+
+  <div class="form-group mb-2">
+    <button id="masterToggle" class="btn btn-primary w-100 mb-2">
+      <!-- Power icon -->
+      <svg viewBox="0 0 16 16" fill="currentColor">
+        <path d="M7.5 1v7h1V1h-1zm4.657 2.343a6 6 0 1 1-8.486 0l.707.707a5 5 0 1 0 7.072 0l.707-.707z"/>
+      </svg>
+      <span id="masterLabel">Disable</span>
+    </button>
+  </div>
+
+  <div class="input-group mb-2">
+    <input type="text" class="form-control" id="wordInput" placeholder="Add word…"/>
+    <div class="input-group-append">
+      <button class="btn btn-primary" id="addButton" disabled>
+        <!-- Plus icon -->
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 1v14M1 8h14"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="form-group form-inline mb-2">
+    <label class="mr-2 custom-control">
+      <input type="checkbox" class="custom-control-input" id="caseToggle"/>
+      <span class="custom-control-label">Case Sensitive</span>
+    </label>
+    <button id="clearAll" class="btn btn-secondary btn-sm ml-auto">
+      <!-- Trash icon -->
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 6h10M4 6v8a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6M5 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+      </svg>
+      Clear All
+    </button>
+  </div>
+
+  <ul class="list-group" id="wordList"></ul>
+
+  <script src="popup.js"></script>
+</body>
+</html>
