@@ -1,70 +1,54 @@
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+// content.js
+const marker = new Mark(document.body);
+const originals = new WeakMap();
 
-function removeHighlights() {
-  document.querySelectorAll('span.highlight-extension').forEach(span => {
-    const p = span.parentNode;
-    if (!p) return;
-    p.replaceChild(document.createTextNode(span.textContent), span);
-    p.normalize();
+function snapshot() {
+  document.querySelectorAll('h1 a').forEach(el => {
+    if (!originals.has(el)) originals.set(el, el.innerHTML);
   });
 }
 
-function applyHighlights(words, caseSensitive) {
-  if (!words.length) return;
-  const pattern = words.map(escapeRegex).join('|');
-  const flags = caseSensitive ? 'g' : 'gi';
-  const regex = new RegExp(`(${pattern})`, flags);
+function restore() {
+  originals.forEach((html, el) => {
+    if (el.innerHTML !== html) el.innerHTML = html;
+  });
+}
 
-  const walker = document.createTreeWalker(
-    document.body, NodeFilter.SHOW_TEXT,
-    {
-      acceptNode(node) {
-        const tag = node.parentNode?.nodeName;
-        if (!tag || /^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT)$/.test(tag))
-          return NodeFilter.FILTER_REJECT;
-        return regex.test(node.nodeValue)
-          ? NodeFilter.FILTER_ACCEPT
-          : NodeFilter.FILTER_REJECT;
+function highlight(terms, cs) {
+  restore();
+  marker.unmark({
+    done() {
+      if (terms.length) {
+        marker.mark(terms, {
+          separateWordSearch: false,
+          diacritics: false,
+          caseSensitive: cs
+        });
       }
     }
-  );
-
-  const nodes = [];
-  let n;
-  while ((n = walker.nextNode())) nodes.push(n);
-  nodes.forEach(textNode => {
-    const frag = document.createDocumentFragment();
-    textNode.nodeValue.split(regex).forEach(part => {
-      if (regex.test(part)) {
-        const span = document.createElement('span');
-        span.className = 'highlight-extension';
-        span.textContent = part;
-        frag.appendChild(span);
-      } else {
-        frag.appendChild(document.createTextNode(part));
-      }
-    });
-    textNode.parentNode.replaceChild(frag, textNode);
   });
 }
+
+function refresh() {
+  snapshot();
+  chrome.storage.sync.get(
+    { enabled: true, caseSensitive: false, words: [] },
+    ({ enabled, caseSensitive, words }) =>
+      highlight(enabled ? words.map(w => w.text) : [], caseSensitive)
+  );
+}
+
+;(function() {
+  const p = history.pushState, r = history.replaceState;
+  const fire = () => window.dispatchEvent(new Event('locationchange'));
+  history.pushState = function() { p.apply(this, arguments); fire(); };
+  history.replaceState = function() { r.apply(this, arguments); fire(); };
+  window.addEventListener('popstate', fire);
+  window.addEventListener('locationchange', refresh);
+})();
 
 chrome.runtime.onMessage.addListener(msg => {
-  if (msg.type === 'UPDATE_WORDS') {
-    removeHighlights();
-    if (msg.enabled) {
-      applyHighlights(msg.words, msg.caseSensitive);
-    }
-  }
+  if (msg.type === 'UPDATE_WORDS') refresh();
 });
 
-// initial load
-chrome.storage.sync.get({
-  enabled: true,
-  caseSensitive: false,
-  words: []
-}, ({ enabled, caseSensitive, words }) => {
-  removeHighlights();
-  if (enabled) applyHighlights(words, caseSensitive);
-});
+refresh();
